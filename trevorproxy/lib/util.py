@@ -16,7 +16,7 @@ def clean_pool_arg(arg):
         ip1, ip2 = [s.strip() for s in arg.split("-", 1)]
         subnets = range_to_cidrs(ip1, ip2)
     else:
-        subnets = [ip_network(arg)]
+        subnets = [ipaddress.ip_network(arg)]
     blacklist = get_blacklist()
     return exclude_hosts_from_subnets(subnets, blacklist)
 
@@ -97,7 +97,7 @@ def autodetect_address_pool(version=6):
         blacklist.add(net.broadcast_address)
         if net.version == version:
             log.info(f"Detected subnet {net} on {ifname}")
-            return exclude_hosts(net, excluded_hosts)
+            return exclude_hosts_from_subnet(net, excluded_hosts)
 
     return []
 
