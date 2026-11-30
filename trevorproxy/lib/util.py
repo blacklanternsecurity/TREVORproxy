@@ -35,13 +35,10 @@ def get_blacklist():
 def get_interfaces(globalonly=True):
     interfaces = {}
     with suppress(Exception):
-        for i in json.loads(
-            sp.run(["ip", "-j", "a"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout
-        ):
+        for i in json.loads(sp.run(["ip", "-j", "a"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout):
             ifname = i.get("ifname", "")
             if not ifname:
                 continue
-            interface = {}
             for a in i.get("addr_info", []):
                 address = a.get("local", "")
                 netmask = a.get("prefixlen", "")
@@ -53,9 +50,7 @@ def get_interfaces(globalonly=True):
 
 def get_neighbors():
     neighbors = set()
-    for neighbor in json.loads(
-        sp.run(["ip", "-j", "n"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout
-    ):
+    for neighbor in json.loads(sp.run(["ip", "-j", "n"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout):
         dst = neighbor.get("dst", "")
         if dst:
             neighbors.add(ipaddress.ip_address(dst))
@@ -64,9 +59,7 @@ def get_neighbors():
 
 def get_gateways():
     gateways = set()
-    for route in json.loads(
-        sp.run(["ip", "-j", "r"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout
-    ):
+    for route in json.loads(sp.run(["ip", "-j", "r"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout):
         gateway = route.get("gateway", "")
         if gateway:
             gateways.add(ipaddress.ip_address(gateway))
@@ -76,12 +69,8 @@ def get_gateways():
 
 def autodetect_interface(version=6):
     # return the first physical interface that's enabled and has a carrier
-    for i in json.loads(
-        sp.run(["ip", "-j", "a"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout
-    ):
-        if "UP" in i["flags"] and not (
-            "LOOPBACK" in i["flags"] or "NO-CARRIER" in i["flags"]
-        ):
+    for i in json.loads(sp.run(["ip", "-j", "a"], stdout=sp.PIPE, stderr=sp.DEVNULL).stdout):
+        if "UP" in i["flags"] and not ("LOOPBACK" in i["flags"] or "NO-CARRIER" in i["flags"]):
             return i["ifname"]
 
     return None
@@ -143,7 +132,7 @@ def get_ssh_key_passphrase(f=None):
             key_pass = getpass("SSH key password (press enter if none): ")
             if check_ssh_key_passphrase(key_pass, f):
                 break
-            log.error(f"Incorrect SSH key passphrase")
+            log.error("Incorrect SSH key passphrase")
 
     return key_pass
 
@@ -158,7 +147,7 @@ def ssh_key_encrypted(f=None):
             stdout=sp.DEVNULL,
             stderr=sp.PIPE,
         )
-        if not "incorrect" in p.stderr.decode():
+        if "incorrect" not in p.stderr.decode():
             return False
 
     return True
