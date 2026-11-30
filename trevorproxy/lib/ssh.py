@@ -251,5 +251,5 @@ class SSHLoadBalancer:
         return self
 
     def __exit__(self, exc_type, exc_value, exc_traceback):
-        debug.info("Shutting down proxies")
+        log.info("Shutting down proxies")
         self.stop()
