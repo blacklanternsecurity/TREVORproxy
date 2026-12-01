@@ -13,9 +13,8 @@ from pathlib import Path
 package_path = Path(__file__).resolve().parent
 sys.path.append(str(package_path))
 
-import lib.logger
+import lib.logger  # noqa: F401  (imported for its side effect: sets up the console + file log handlers)
 from lib import util
-from lib import logger
 from lib.errors import *
 
 log = logging.getLogger("trevorproxy.cli")
@@ -39,17 +38,13 @@ def main():
         help="Listen address for SOCKS server (default: 127.0.0.1)",
     )
     parser.add_argument("-q", "--quiet", action="store_true", help="Be quiet")
-    parser.add_argument(
-        "-v", "-d", "--verbose", "--debug", action="store_true", help="Be verbose"
-    )
+    parser.add_argument("-v", "-d", "--verbose", "--debug", action="store_true", help="Be verbose")
 
     subparsers = parser.add_subparsers(dest="proxytype", help="proxy type")
 
     subnet = subparsers.add_parser("subnet", help="round-robin traffic from subnet")
     subnet.add_argument("-i", "--interface", help="Interface to send packets on")
-    subnet.add_argument(
-        "-s", "--subnet", required=True, help="Subnet to send packets from"
-    )
+    subnet.add_argument("-s", "--subnet", required=True, help="Subnet to send packets from")
 
     ssh = subparsers.add_parser("ssh", help="round-robin traffic through SSH hosts")
     ssh.add_argument(
@@ -57,9 +52,7 @@ def main():
         nargs="+",
         help="Round-robin load-balance through these SSH hosts (user@host)",
     )
-    ssh.add_argument(
-        "-k", "--key", help="Use this SSH key when connecting to proxy hosts"
-    )
+    ssh.add_argument("-k", "--key", help="Use this SSH key when connecting to proxy hosts")
     ssh.add_argument("-kp", "--key-pass", action="store_true", help=argparse.SUPPRESS)
     ssh.add_argument(
         "--base-port",
@@ -95,18 +88,14 @@ def main():
 
             try:
                 load_balancer.start()
-                log.info(
-                    f"Listening on socks5://{options.listen_address}:{options.port}"
-                )
+                log.info(f"Listening on socks5://{options.listen_address}:{options.port}")
 
                 # serve forever
                 while 1:
                     # rebuild proxy if it goes down
                     for proxy in load_balancer.proxies.values():
                         if not proxy.is_connected():
-                            log.debug(
-                                f"SSH Proxy {proxy} went down, attempting to rebuild"
-                            )
+                            log.debug(f"SSH Proxy {proxy} went down, attempting to rebuild")
                             proxy.start()
                     time.sleep(1)
 
@@ -125,24 +114,16 @@ def main():
 
             listen_address = ipaddress.ip_network(options.listen_address, strict=False)
 
-            subnet_proxy = SubnetProxy(
-                interface=options.interface, subnet=options.subnet
-            )
+            subnet_proxy = SubnetProxy(interface=options.interface, subnet=options.subnet)
             try:
                 subnet_proxy.start()
-                tcp_server = (
-                    ThreadingTCPServer
-                    if listen_address.version == 4
-                    else ThreadingTCPServer6
-                )
+                tcp_server = ThreadingTCPServer if listen_address.version == 4 else ThreadingTCPServer6
                 with tcp_server(
                     (options.listen_address, options.port),
                     SocksProxy,
                     proxy=subnet_proxy,
                 ) as server:
-                    log.info(
-                        f"Listening on socks5://{options.listen_address}:{options.port}"
-                    )
+                    log.info(f"Listening on socks5://{options.listen_address}:{options.port}")
                     server.serve_forever()
             finally:
                 subnet_proxy.stop()

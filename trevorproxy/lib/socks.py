@@ -38,9 +38,9 @@ class SocksProxy(StreamRequestHandler):
 
             # require socks 5
             if version != SOCKS_VERSION:
-                raise ValueError(f"Only SOCKS version 5 is supported (socks5://)")
+                raise ValueError("Only SOCKS version 5 is supported (socks5://)")
             elif nmethods <= 0:
-                raise ValueError(f"SOCKS requests must specify a method")
+                raise ValueError("SOCKS requests must specify a method")
 
             # get available methods
             methods = self.get_available_methods(nmethods)
@@ -49,26 +49,18 @@ class SocksProxy(StreamRequestHandler):
                 return
 
         except Exception as e:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in greeting: {e}")
+            log.error(f"Error in greeting: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             return
 
         # request
         try:
-            version, cmd, _, address_type = struct.unpack(
-                "!BBBB", self.connection.recv(4)
-            )
+            version, cmd, _, address_type = struct.unpack("!BBBB", self.connection.recv(4))
             # require socks 5
             if version != SOCKS_VERSION:
-                raise ValueError(f"Only SOCKS version 5 is supported (socks5://)")
+                raise ValueError("Only SOCKS version 5 is supported (socks5://)")
 
             address = None
-            self.address_family = (
-                socket.AF_INET6
-                if self.server.proxy.subnet.version == 6
-                else socket.AF_INET
-            )
+            self.address_family = socket.AF_INET6 if self.server.proxy.subnet.version == 6 else socket.AF_INET
 
             if address_type == 1:  # IPv4
                 log.debug("Address type == IPv4")
@@ -81,7 +73,7 @@ class SocksProxy(StreamRequestHandler):
                 self.address_family = socket.AF_INET6
 
             elif address_type == 3:  # Domain name
-                log.debug(f"Address type == domain name")
+                log.debug("Address type == domain name")
                 domain_length = self.connection.recv(1)[0]
                 domain = self.connection.recv(domain_length)
                 if self.server.proxy.subnet.version == 6:
@@ -93,11 +85,9 @@ class SocksProxy(StreamRequestHandler):
                         log.debug(f"Trying to resolve {domain} via {str(family)}")
                         address = socket.getaddrinfo(domain, 0, family)[0][-1][0]
                         self.address_family = family
-                        log.debug(
-                            f"Successfully resolved {domain} to {address} via {str(family)}"
-                        )
+                        log.debug(f"Successfully resolved {domain} to {address} via {str(family)}")
                         break
-                    except Exception as e:
+                    except Exception:
                         log.debug(f"Failed to resolve {domain} via {str(family)}")
                         continue
                 if address is None:
@@ -107,19 +97,13 @@ class SocksProxy(StreamRequestHandler):
             port = struct.unpack("!H", self.connection.recv(2))[0]
 
         except Exception as e:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in request: {e}")
+            log.error(f"Error in request: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             return
 
         # reply
         try:
             if cmd == 1:  # CONNECT
-                subnet_family = (
-                    socket.AF_INET
-                    if self.server.proxy.subnet.version == 4
-                    else socket.AF_INET6
-                )
+                subnet_family = socket.AF_INET if self.server.proxy.subnet.version == 4 else socket.AF_INET6
                 remote = socket.socket(self.address_family, socket.SOCK_STREAM)
 
                 # if the IP families match, then randomize source address
@@ -148,14 +132,11 @@ class SocksProxy(StreamRequestHandler):
             else:
                 self.server.close_request(self.request)
 
-            addr_format = "I" if self.address_family == socket.AF_INET else "IIII"
             addr, port = bind_address[:2]
-            reply = struct.pack(f"!BBBBIH", SOCKS_VERSION, 0, 0, 1, address_type, port)
+            reply = struct.pack("!BBBBIH", SOCKS_VERSION, 0, 0, 1, address_type, port)
 
         except Exception as e:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in reply: {e}")
+            log.error(f"Error in reply: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             # return connection refused error
             reply = self.generate_failed_reply(address_type, 5)
             return
@@ -196,9 +177,9 @@ class SocksProxy(StreamRequestHandler):
             password_len = ord(self.connection.recv(1))
             password = self.connection.recv(password_len).decode("utf-8")
 
-            if (
-                username == self.server.username and password == self.server.password
-            ) or (not self.server.username and not self.server.password):
+            if (username == self.server.username and password == self.server.password) or (
+                not self.server.username and not self.server.password
+            ):
                 valid = True
 
         else:
@@ -217,9 +198,7 @@ class SocksProxy(StreamRequestHandler):
         return valid
 
     def generate_failed_reply(self, address_type, error_number):
-        return struct.pack(
-            "!BBBBIH", SOCKS_VERSION, error_number, 0, address_type, 0, 0
-        )
+        return struct.pack("!BBBBIH", SOCKS_VERSION, error_number, 0, address_type, 0, 0)
 
     def exchange_loop(self, client, remote):
         try:
@@ -237,9 +216,7 @@ class SocksProxy(StreamRequestHandler):
                     if client.send(data) <= 0:
                         break
         except Exception as e:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in data exchange: {e}")
+            log.error(f"Error in data exchange: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
         finally:
             # Ensure remote socket is properly closed
             try:

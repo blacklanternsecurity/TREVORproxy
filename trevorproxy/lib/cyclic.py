@@ -26,7 +26,6 @@ totient(totient(p)) ~= 10^9, this should take relatively few
 iterations to find a new generator.
 """
 
-import sys
 import ipaddress
 from random import randint
 

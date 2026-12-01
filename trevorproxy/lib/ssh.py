@@ -49,9 +49,7 @@ class SSHProxy:
             self.command = " ".join(self.sh.cmd)
             log.debug(self.command)
         else:
-            log.debug(
-                f"{self.__class__.__name__}.start() called but SSH connection is already established"
-            )
+            log.debug(f"{self.__class__.__name__}.start() called but SSH connection is already established")
 
         left = int(timeout)
         if wait:
@@ -94,8 +92,8 @@ class SSHProxy:
             return False
 
         netstat = sp.run(["ss", "-ntlp"], stderr=sp.DEVNULL, stdout=sp.PIPE)
-        if not f" 127.0.0.1:{self.proxy_port} " in netstat.stdout.decode():
-            log.debug(f'Waiting for {" ".join(self.sh.cmd)}')
+        if f" 127.0.0.1:{self.proxy_port} " not in netstat.stdout.decode():
+            log.debug(f"Waiting for {' '.join(self.sh.cmd)}")
             self.running = False
         else:
             self.running = True
@@ -131,7 +129,6 @@ class IPTables:
     def start(self):
         log.debug("Creating iptables rules")
 
-        current_ip = False
         for i, proxy in enumerate(self.proxies):
             if proxy is not None:
                 iptables_add = ["iptables", "-A"]
@@ -161,7 +158,7 @@ class IPTables:
                         "--mode",
                         "nth",
                         "--every",
-                        f"{len(self.proxies)-i}",
+                        f"{len(self.proxies) - i}",
                         "--packet",
                         "0",
                     ]
@@ -219,9 +216,7 @@ class SSHLoadBalancer:
 
         # wait for them all to start
         left = int(timeout)
-        while not all(
-            [p.is_connected() for p in self.proxies.values() if p is not None]
-        ):
+        while not all([p.is_connected() for p in self.proxies.values() if p is not None]):
             left -= 1
             for p in self.proxies.values():
                 if p is not None and (not p.sh.is_alive() or left <= 0):
