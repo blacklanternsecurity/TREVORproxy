@@ -48,10 +48,8 @@ class SocksProxy(StreamRequestHandler):
             if not self.verify_credentials(methods):
                 return
 
-        except Exception:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in greeting: {e}")
+        except Exception as e:
+            log.error(f"Error in greeting: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             return
 
         # request
@@ -98,10 +96,8 @@ class SocksProxy(StreamRequestHandler):
             log.debug(f"Destination address: {address}")
             port = struct.unpack("!H", self.connection.recv(2))[0]
 
-        except Exception:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in request: {e}")
+        except Exception as e:
+            log.error(f"Error in request: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             return
 
         # reply
@@ -139,10 +135,8 @@ class SocksProxy(StreamRequestHandler):
             addr, port = bind_address[:2]
             reply = struct.pack("!BBBBIH", SOCKS_VERSION, 0, 0, 1, address_type, port)
 
-        except Exception:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in reply: {e}")
+        except Exception as e:
+            log.error(f"Error in reply: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
             # return connection refused error
             reply = self.generate_failed_reply(address_type, 5)
             return
@@ -221,10 +215,8 @@ class SocksProxy(StreamRequestHandler):
                     data = remote.recv(4096)
                     if client.send(data) <= 0:
                         break
-        except Exception:
-            if log.level <= logging.DEBUG:
-                e = traceback.format_exc()
-            log.error(f"Error in data exchange: {e}")
+        except Exception as e:
+            log.error(f"Error in data exchange: {traceback.format_exc() if log.level <= logging.DEBUG else e}")
         finally:
             # Ensure remote socket is properly closed
             try:
