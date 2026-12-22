@@ -2,9 +2,8 @@ import logging
 import ipaddress
 import threading
 from .errors import *
-import subprocess as sp
 from .cyclic import ipgen
-from .util import autodetect_address_pool, autodetect_interface, sudo_run
+from .util import autodetect_interface, sudo_run
 
 log = logging.getLogger("trevorproxy.interface")
 
@@ -29,7 +28,7 @@ class SubnetProxy:
         # if no interface is requested
         self.interface = interface
         if self.interface is None:
-            log.info(f"No interface specified, detecting.")
+            log.info("No interface specified, detecting.")
             self.interface = autodetect_interface(version=version)
             if not self.interface:
                 raise SubnetProxyError("Failed to detect interface")

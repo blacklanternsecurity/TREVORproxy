@@ -1,0 +1,12 @@
+name: stable guard
+
+on:
+  pull_request:
+    branches: [stable]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    uses: blacklanternsecurity/release-workflows/.github/workflows/stable-guard.yml@f93c0a341e83bbecb9fc09dc2f1606eb01c80926 # v2.0.0
