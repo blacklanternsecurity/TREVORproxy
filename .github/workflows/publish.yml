@@ -16,9 +16,12 @@ jobs:
       contents: read
       actions: read
       pull-requests: read
-    uses: blacklanternsecurity/release-workflows/.github/workflows/release-check.yml@4f32510b1cdfe7305aa27daa3f6fd72e4c03c21b # v1.5.0
+    uses: blacklanternsecurity/release-workflows/.github/workflows/release-check.yml@f93c0a341e83bbecb9fc09dc2f1606eb01c80926 # v2.0.0
     secrets:
       BLS_RELEASE_PRIVATE_KEY: ${{ secrets.BLS_RELEASE_PRIVATE_KEY }}
+    with:
+      # Cut-over only (policy D16): remove in the first dev PR after 1.0.10 ships.
+      provenance-baseline: a7e9b02b61032076397c1c86ca66caca4f7a1ca4
 
   tests:
     needs: check
@@ -66,7 +69,7 @@ jobs:
     if: needs.check.outputs.release == 'true'
     permissions:
       contents: read
-    uses: blacklanternsecurity/release-workflows/.github/workflows/publish.yml@4f32510b1cdfe7305aa27daa3f6fd72e4c03c21b # v1.5.0
+    uses: blacklanternsecurity/release-workflows/.github/workflows/publish.yml@f93c0a341e83bbecb9fc09dc2f1606eb01c80926 # v2.0.0
     secrets:
       BLS_RELEASE_PRIVATE_KEY: ${{ secrets.BLS_RELEASE_PRIVATE_KEY }}
     with:
